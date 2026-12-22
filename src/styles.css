@@ -1,9 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap");
 
 :root {
+  color-scheme: light;
   font-family: "DM Sans", sans-serif;
-  color: #242a23;
-  background: #f6f4ee;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,6 +15,83 @@
   --line: #e6e3d9;
   --paper: #fffefa;
   --orange: #e87445;
+  --canvas: #f6f4ee;
+  --focus: #d88e61;
+  --button-bg: var(--green);
+  --button-hover: var(--green-dark);
+  --button-text: #fffefa;
+  --surface-muted: #f1efe7;
+  --field-line: #dedbd1;
+  --card-heading: #f2f0e8;
+  --row-line: #efede5;
+  --icon-surface: #eff2e9;
+  --label: #70746a;
+  --tag-text: #ae603e;
+  --tag-bg: #e7a16e;
+  --tag-foreground: #fffefa;
+  --fixed-border: #d7ddce;
+  --fixed-heading: #e9eee4;
+  --today-border: #9caf8e;
+  --today-surface: #f7f8f1;
+  --today-heading: var(--green);
+  --today-tag-bg: #f4cb9d;
+  --today-tag-text: var(--green-dark);
+  --today-icon-surface: #e3ecdc;
+  --empty-border: #d8d6ca;
+  --code-surface: #edebe2;
+  --loading-track: #dedbd1;
+  --close-hover: #f0eee7;
+  --error-border: #edc8bd;
+  --error-surface: #fff3ef;
+  --error-text: #963f2b;
+  --success-border: #cfddcd;
+  --success-surface: #f0f6ed;
+  --success-text: var(--green);
+  --footer-text: #898b80;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf1eb;
+  --muted: #b1b9b0;
+  --green: #a6c7ac;
+  --green-dark: #c0d9c3;
+  --line: #3e4941;
+  --paper: #232b25;
+  --orange: #f0a078;
+  --canvas: #171d19;
+  --focus: #efb07f;
+  --button-bg: #3e6548;
+  --button-hover: #4d7657;
+  --button-text: #f6f7f2;
+  --surface-muted: #252e28;
+  --field-line: #4a564d;
+  --card-heading: #29332c;
+  --row-line: #39433b;
+  --icon-surface: #334137;
+  --label: #bcc5bb;
+  --tag-text: #f1b08a;
+  --tag-bg: #754a36;
+  --tag-foreground: #fff1e7;
+  --fixed-border: #455449;
+  --fixed-heading: #2b382e;
+  --today-border: #81a487;
+  --today-surface: #202a22;
+  --today-heading: #355b41;
+  --today-tag-bg: #f1c795;
+  --today-tag-text: #263b2d;
+  --today-icon-surface: #344a38;
+  --empty-border: #465148;
+  --code-surface: #303a32;
+  --loading-track: #465148;
+  --close-hover: #303a32;
+  --error-border: #70463d;
+  --error-surface: #382721;
+  --error-text: #ffc0a9;
+  --success-border: #466249;
+  --success-surface: #243529;
+  --success-text: #b6d8b9;
+  --footer-text: #abb4aa;
 }
 
 * {
@@ -23,6 +101,8 @@
 body {
   min-width: 320px;
   margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 button,
@@ -41,7 +121,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #d88e61;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -75,8 +155,8 @@ select:focus-visible {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--green);
-  color: #fffefa;
+  background: var(--button-bg);
+  color: var(--button-text);
   font-family: "Playfair Display", serif;
   font-size: 17px;
 }
@@ -86,21 +166,28 @@ select:focus-visible {
   font-weight: 500;
 }
 
-.login-link,
-.text-button {
-  border: 0;
-  background: none;
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
   color: var(--green);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
+  font-size: 21px;
+  line-height: 1;
   cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
 }
 
-.login-link span,
-.text-button span {
-  margin-left: 4px;
-  color: var(--orange);
+.theme-toggle:hover {
+  background: var(--surface-muted);
+}
+
+.theme-toggle:active {
+  transform: scale(0.96);
 }
 
 .hero {
@@ -262,29 +349,13 @@ select:focus-visible {
 }
 
 .week-heading h2 span {
-  margin-left: 8px;
+  margin-left: 0;
   color: var(--muted);
   font-family: "DM Sans", sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 0;
   white-space: nowrap;
-}
-
-.week-badge {
-  padding: 8px 11px;
-  border: 1px solid #dfe4d8;
-  border-radius: 3px;
-  color: var(--green);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  white-space: nowrap;
-}
-
-.week-badge span {
-  margin-right: 4px;
-  color: var(--orange);
 }
 
 .owner-tools {
@@ -296,17 +367,17 @@ select:focus-visible {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #f1efe7;
+  background: var(--surface-muted);
 }
 
 .primary-button,
 .add-button {
   min-height: 42px;
   padding: 0 17px;
-  border: 1px solid var(--green);
+  border: 1px solid var(--button-bg);
   border-radius: 4px;
-  background: var(--green);
-  color: #fffefa;
+  background: var(--button-bg);
+  color: var(--button-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -315,7 +386,7 @@ select:focus-visible {
 
 .primary-button:hover,
 .add-button:hover {
-  background: var(--green-dark);
+  background: var(--button-hover);
 }
 
 .primary-button:active,
@@ -339,7 +410,7 @@ select:focus-visible {
 .login-form input {
   min-height: 42px;
   padding: 0 11px;
-  border: 1px solid #dedbd1;
+  border: 1px solid var(--field-line);
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
@@ -356,12 +427,12 @@ select:focus-visible {
 
 .add-button {
   min-width: 70px;
-  background: #fffefa;
+  background: var(--paper);
   color: var(--green);
 }
 
 .add-button:hover {
-  color: #fffefa;
+  color: var(--button-text);
 }
 
 .add-button span {
@@ -395,7 +466,7 @@ select:focus-visible {
   justify-content: space-between;
   padding: 0 13px;
   border-bottom: 1px solid var(--line);
-  background: #f2f0e8;
+  background: var(--card-heading);
 }
 
 .day-card-heading h3 {
@@ -411,7 +482,7 @@ select:focus-visible {
 }
 
 .day-tag {
-  color: #ae603e;
+  color: var(--tag-text);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -420,8 +491,8 @@ select:focus-visible {
 .today-tag {
   padding: 4px 6px;
   border-radius: 3px;
-  background: #e7a16e;
-  color: #fffefa;
+  background: var(--tag-bg);
+  color: var(--tag-foreground);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.7px;
@@ -436,7 +507,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 9px;
-  border-bottom: 1px solid #efede5;
+  border-bottom: 1px solid var(--row-line);
 }
 
 .meal-row:last-child {
@@ -450,7 +521,7 @@ select:focus-visible {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #eff2e9;
+  background: var(--icon-surface);
   color: var(--green);
   font-size: 14px;
 }
@@ -464,7 +535,7 @@ select:focus-visible {
 }
 
 .meal-label {
-  color: #8a8b81;
+  color: var(--label);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.35px;
@@ -490,36 +561,36 @@ select:focus-visible {
 }
 
 .sunday-card {
-  border-color: #d7ddce;
+  border-color: var(--fixed-border);
 }
 
 .sunday-card .day-card-heading {
-  background: #e9eee4;
+  background: var(--fixed-heading);
 }
 
 .today-card {
-  border-color: #9caf8e;
-  background: #f7f8f1;
-  box-shadow: 0 0 0 1px #9caf8e;
+  border-color: var(--today-border);
+  background: var(--today-surface);
+  box-shadow: 0 0 0 1px var(--today-border);
 }
 
 .today-card .day-card-heading {
-  border-bottom-color: var(--green);
-  background: var(--green);
-  color: #fffefa;
+  border-bottom-color: var(--today-heading);
+  background: var(--today-heading);
+  color: var(--button-text);
 }
 
 .today-card .day-tag {
-  color: #f4cb9d;
+  color: var(--today-tag-bg);
 }
 
 .today-card .today-tag {
-  background: #f4cb9d;
-  color: var(--green-dark);
+  background: var(--today-tag-bg);
+  color: var(--today-tag-text);
 }
 
 .today-card .meal-icon {
-  background: #e3ecdc;
+  background: var(--today-icon-surface);
 }
 
 .chart-footnote {
@@ -542,7 +613,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 32px 18px;
-  border: 1px dashed #d8d6ca;
+  border: 1px dashed var(--empty-border);
   border-radius: 6px;
   text-align: center;
 }
@@ -570,7 +641,7 @@ select:focus-visible {
 .setup-state code {
   padding: 2px 5px;
   border-radius: 3px;
-  background: #edebe2;
+  background: var(--code-surface);
   color: var(--green);
   font-size: 12px;
 }
@@ -583,7 +654,7 @@ select:focus-visible {
 .loading-mark {
   width: 24px;
   height: 24px;
-  border: 2px solid #dedbd1;
+  border: 2px solid var(--loading-track);
   border-top-color: var(--green);
   border-radius: 50%;
   animation: spin 800ms linear infinite;
@@ -658,7 +729,7 @@ select:focus-visible {
 }
 
 .modal-close:hover {
-  background: #f0eee7;
+  background: var(--close-hover);
   color: var(--ink);
 }
 
@@ -674,15 +745,15 @@ select:focus-visible {
 }
 
 .feedback-error {
-  border: 1px solid #edc8bd;
-  background: #fff3ef;
-  color: #963f2b;
+  border: 1px solid var(--error-border);
+  background: var(--error-surface);
+  color: var(--error-text);
 }
 
 .feedback-success {
-  border: 1px solid #cfddcd;
-  background: #f0f6ed;
-  color: var(--green);
+  border: 1px solid var(--success-border);
+  background: var(--success-surface);
+  color: var(--success-text);
 }
 
 .init-note {
@@ -696,7 +767,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--line);
-  color: #898b80;
+  color: var(--footer-text);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -704,6 +775,32 @@ select:focus-visible {
 
 .site-footer span span {
   margin-left: 4px;
+  color: var(--orange);
+}
+
+.footer-auth-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.footer-auth-button:hover {
+  background: var(--surface-muted);
+}
+
+.footer-auth-button span {
   color: var(--orange);
 }
 
@@ -758,15 +855,24 @@ select:focus-visible {
   }
 
   .hero {
-    min-height: 250px;
+    min-height: 170px;
   }
 
   .hero-copy {
-    padding: 40px 0;
+    padding: 20px 0;
+  }
+
+  .hero .eyebrow {
+    margin-bottom: 10px;
   }
 
   .hero h1 {
-    font-size: clamp(42px, 10vw, 61px);
+    font-size: clamp(38px, 9.6vw, 54px);
+  }
+
+  .hero-subtitle {
+    margin-top: 8px;
+    font-size: 13px;
   }
 
   .hero-art {
@@ -777,7 +883,7 @@ select:focus-visible {
   .week-heading {
     align-items: flex-start;
     gap: 12px;
-    padding-top: 27px;
+    padding-top: 14px;
   }
 
   .week-heading h2 {
@@ -789,13 +895,16 @@ select:focus-visible {
 
   .week-heading h2 span {
     margin-left: 0;
-    font-size: 12px;
+    font-size: 14px;
   }
 
-  .week-badge {
-    margin-top: 18px;
-    padding: 7px;
-    font-size: 8px;
+  .day-card-heading h3 {
+    font-size: 16px;
+  }
+
+  .today-tag {
+    padding: 5px 7px;
+    font-size: 10px;
   }
 
   .owner-tools {
@@ -892,7 +1001,7 @@ select:focus-visible {
     align-items: center;
     justify-content: center;
     gap: 16px;
-    margin-top: 15px;
+    margin-top: 10px;
   }
 
   .mobile-day-nav button {
@@ -919,7 +1028,7 @@ select:focus-visible {
   .mobile-day-label {
     min-width: 80px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
     text-align: center;
@@ -927,16 +1036,50 @@ select:focus-visible {
   }
 
   .meal-row {
-    min-height: 61px;
+    min-height: 84px;
+    padding: 14px 0;
+    gap: 12px;
+  }
+
+  .meal-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+    font-size: 15px;
+  }
+
+  .meal-copy {
+    gap: 5px;
+  }
+
+  .meal-label {
+    color: var(--label);
+    font-size: 12px;
+    line-height: 1.2;
   }
 
   .meal-name {
-    font-size: 12px;
+    font-size: 20px;
+    line-height: 1.2;
   }
 
   .login-form input {
     width: 0;
     flex: 1;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 0 calc(18px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .footer-auth-button {
+    min-height: 44px;
+    align-self: center;
+    padding: 0 18px;
+    font-size: 12px;
   }
 }
 
@@ -954,14 +1097,9 @@ select:focus-visible {
   }
 
   .meal-row {
-    min-height: 59px;
+    min-height: 84px;
   }
 
-  .week-badge {
-    max-width: 112px;
-    line-height: 1.45;
-    white-space: normal;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
