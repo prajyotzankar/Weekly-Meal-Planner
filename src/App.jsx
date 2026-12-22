@@ -25,6 +25,7 @@ const MEAL_LABELS = {
 };
 
 const WEEK_START = getCurrentWeekStart();
+const THEME_STORAGE_KEY = "weeknight-table-theme";
 
 function getErrorMessage(error) {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
@@ -39,6 +40,12 @@ export default function App() {
   const [savingChart, setSavingChart] = useState(false);
   const [password, setPassword] = useState("");
   const [loginOpen, setLoginOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return savedTheme === null
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+      : savedTheme === "dark";
+  });
   const [today] = useState(getCurrentDay);
   const [mobileDayIndex, setMobileDayIndex] = useState(() => {
     const index = DAYS.indexOf(today);
@@ -52,6 +59,12 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const touchStartX = useRef(null);
   const transitionTimeout = useRef(null);
+
+  useEffect(() => {
+    const theme = darkMode ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [darkMode]);
 
   const breakfastDishes = useMemo(
     () => dishes.filter((dish) => dish.meal_list === "breakfast"),
@@ -183,7 +196,6 @@ export default function App() {
       });
       if (loginError) throw loginError;
       setLoginOpen(false);
-      setNotice("You’re signed in.");
     } catch (loginError) {
       setError(getErrorMessage(loginError));
     } finally {
@@ -197,7 +209,6 @@ export default function App() {
     setNotice("");
     const { error: logoutError } = await supabase.auth.signOut();
     if (logoutError) setError(getErrorMessage(logoutError));
-    else setNotice("You’re signed out.");
   }
 
   async function handleGenerate() {
@@ -302,22 +313,15 @@ export default function App() {
           <span className="brand-mark" aria-hidden="true">W</span>
           <span>weeknight<span className="brand-light">table</span></span>
         </a>
-        {session ? (
-          <button className="text-button" type="button" onClick={handleLogout}>
-            Log out <span aria-hidden="true">↗</span>
-          </button>
-        ) : (
-          <button
-            className="login-link"
-            type="button"
-            onClick={() => {
-              setError("");
-              setLoginOpen(true);
-            }}
-          >
-            Household login <span aria-hidden="true">↗</span>
-          </button>
-        )}
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+          aria-pressed={darkMode}
+          onClick={() => setDarkMode((current) => !current)}
+        >
+          <span aria-hidden="true">{darkMode ? "☼" : "☾"}</span>
+        </button>
       </header>
 
       <section className="hero">
@@ -340,9 +344,8 @@ export default function App() {
       <section className="week-heading" aria-labelledby="week-title">
         <div>
           <p className="eyebrow">THE FAMILY MEAL PLAN</p>
-          <h2 id="week-title">This week <span>{formatWeekRange(WEEK_START)}</span></h2>
+          <h2 id="week-title"><span>{formatWeekRange(WEEK_START)}</span></h2>
         </div>
-        <span className="week-badge"><span aria-hidden="true">✦</span> 7 DAYS · 21 MEALS</span>
       </section>
 
       {missingConfiguration ? (
@@ -541,6 +544,22 @@ export default function App() {
       <footer className="site-footer">
         <span>MADE FOR THE TABLE, EVERY DAY.</span>
         <span>WEEKNIGHT TABLE <span aria-hidden="true">✳</span></span>
+        {session ? (
+          <button className="footer-auth-button" type="button" onClick={handleLogout}>
+            Log out <span aria-hidden="true">↗</span>
+          </button>
+        ) : (
+          <button
+            className="footer-auth-button"
+            type="button"
+            onClick={() => {
+              setError("");
+              setLoginOpen(true);
+            }}
+          >
+            Household login <span aria-hidden="true">↗</span>
+          </button>
+        )}
       </footer>
     </main>
   );
