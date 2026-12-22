@@ -216,6 +216,14 @@ plans/
 Because `VITE_*` values are compiled into the frontend bundle, never use secret
 Supabase keys in them.
 
+### Install on Android
+
+The site includes a web app manifest and launcher icons. After deploying over
+HTTPS, open the site in Chrome on Android, open the browser menu, and select
+**Install app** or **Add to Home screen**. The installed icon opens Weeknight
+Table in a standalone browser window. An internet connection is still required
+to load and sync meal data.
+
 ## Verification checklist
 
 - Run `npm run build`.
