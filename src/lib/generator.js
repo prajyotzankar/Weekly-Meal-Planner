@@ -94,7 +94,7 @@ export function generateWeeklyMeals({ weekStart, generation, breakfastDishes, ve
             ? "Dosa"
             : generatedVegetarianMeals[`${day}.lunch`],
         dinner: FIXED_NON_VEGETARIAN_DINNERS.has(day)
-          ? "Chicken / Non-veg"
+          ? "Chicken / Non-Veg"
           : generatedVegetarianMeals[`${day}.dinner`],
       },
     ]),
