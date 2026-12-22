@@ -1,47 +1,241 @@
-# Weeknight Table
+<h1 align="center">🍽️ Weeknight Table | Weekly Meal Planner</h1>
 
-A mobile-first weekly Indian meal planner built with React, Vite, and Supabase. Anonymous visitors can read the current week's saved chart; the single household account can create or regenerate charts and add dishes.
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB">
+  <img alt="Vite" src="https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/supabase-%233FCF8E.svg?style=for-the-badge&logo=supabase&logoColor=white">
+  <img alt="Netlify" src="https://img.shields.io/badge/netlify-%23000000.svg?style=for-the-badge&logo=netlify&logoColor=%2300C7B7">
+</p>
 
-## Local development
+> A mobile-first Indian meal planner for managing a saved Monday-to-Sunday
+> chart, dish and ingredient catalogs, and per-dish recipes.
 
-1. Install Node.js 20.19+ or 22.12+.
-2. Install project dependencies with `npm install`.
-3. Copy `.env.example` to `.env` and fill in the Supabase project URL, publishable key, and the private household account email.
-4. Start the app using `npm run dev`.
+**Live app:** [Weeknight Table](https://weeklymealplannar.netlify.app/)
 
-The password is entered only on the sign-in form. Do not put it in `.env`, source control, or Netlify environment variables. `.env` is ignored by Git.
+[![Netlify Status](https://api.netlify.com/api/v1/badges/d0525ff7-03e3-4fae-b98a-a875c12fc55c/deploy-status)](https://app.netlify.com/projects/weeklymealplannar/deploys)
+
+## Features
+
+### Public view
+
+- View the saved meal chart for the current Monday-start week.
+- Use one-card-per-day navigation and swipe gestures on narrow screens.
+- Open the **Ingredients** tab to see only ingredients used by recipe-backed
+  dishes in the current chart.
+- Select checklist items and copy their newline-separated names.
+- Browse with automatic light or dark theme support and a manual theme toggle.
+
+### Household view
+
+The app uses a single manually created Supabase household account.
+
+- Edit or replace the saved weekly chart.
+- Generate a deterministic chart for the next generation.
+- Manage breakfast and lunch/dinner dish catalogs.
+- Manage the ingredient master catalog.
+- Add or remove up to 10 ingredients for each dish recipe.
+- Preserve dish IDs and existing recipes when dish names are edited.
+- Receive focused recipe entry after saving newly added dishes.
+
+Visitors see **Chart** and **Ingredients**. The signed-in household account
+also sees **Dishes** and **Recipes**.
+
+## Weekly chart behavior
+
+- Each chart has one row per Monday-start week.
+- A chart contains seven days and breakfast, lunch, and dinner values.
+- Sunday breakfast and Sunday lunch are fixed to Dosa.
+- Wednesday, Friday, and Sunday dinners are fixed to the `Chicken / Non-Veg`
+  slot.
+- Charts are generated deterministically from the week start and generation
+  number.
+- Generating a chart increments its generation and replaces the saved meals
+  after confirmation.
+- If no chart exists for the current week, the household account creates and
+  saves the first chart.
+- Editing an existing dish name updates matching dish names in saved charts
+  without changing chart row IDs or recipe associations.
+
+The generator requires at least six non-Dosa breakfast dishes and at least ten
+lunch/dinner dishes before creating a chart.
+
+## Technology
+
+- React 19
+- Vite 7
+- Supabase Auth and PostgreSQL
+- Supabase Row Level Security (RLS)
+- Netlify static hosting
+- Vanilla CSS with responsive and dark-theme styles
+
+No backend server or service-role key is required for the browser app.
+
+## Clone and local development
+
+Requirements:
+
+- Node.js 20.19+ or 22.12+
+- A Supabase project
+
+```terminal
+git clone https://github.com/prajyotzankar/Weekly-Meal-Planner.git
+cd Weekly-Meal-Planner
+npm install
+```
+
+Copy `.env.example` to `.env`:
+
+```dotenv
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+VITE_AUTH_EMAIL=your-private-household-login@example.com
+```
+
+Then start the development server:
+
+```terminal
+npm run dev
+```
+
+The password is entered only in the sign-in dialog. Never put it in `.env`,
+source control, or Netlify environment variables. `.env` and `.env.*` are
+ignored by Git except for `.env.example`.
 
 ## Supabase setup
 
-1. Sign in at [Supabase Dashboard](https://supabase.com/dashboard). Create a project if you do not already have one. Keep the database password private; the browser app does not need it.
-2. In **Project Settings → API**, copy the **Project URL** and the **publishable key** (or legacy anon/public key). Put them in `.env`:
+### Fresh installation
 
-   ```dotenv
-   VITE_SUPABASE_URL=https://your-project-ref.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-   VITE_AUTH_EMAIL=your-private-household-login@example.com
-   ```
+1. Create a project at [Supabase Dashboard](https://supabase.com/dashboard).
+2. In **Project Settings → API**, copy the Project URL and publishable key.
+3. Under **Authentication → Sign In / Providers → Email**, disable
+   **Allow new users to sign up**.
+4. Add exactly one household user under **Authentication → Users**.
+5. Copy that user's UUID.
+6. Open **SQL Editor → New query** and paste
+   [`supabase/setup.sql`](./supabase/setup.sql).
+7. Replace `HOUSEHOLD_AUTH_USER_ID` with the household UUID, keeping the
+   surrounding single quotes, and run the complete script.
 
-3. In **Authentication → Sign In / Providers → Email**, disable **Allow new users to sign up**. Under **Authentication → Users**, add exactly one household user with the private email and a strong password. Do not share or commit the password.
-4. Copy that user's **UID** from the Users list. Open **SQL Editor → New query**, paste the contents of [`supabase/setup.sql`](./supabase/setup.sql), replace `HOUSEHOLD_AUTH_USER_ID` in the `is_household_user` function with the user's UID (keep the single quotes), then run the query. It creates and seeds both tables, enables RLS, and installs the anonymous current-week read and household-only write policies.
-5. In **Project Settings → API**, verify the browser key is the publishable/anon key, never a secret or service-role key. Restart `npm run dev` after saving `.env`.
-6. Open the app and sign in once. If this week has no chart yet, that first household sign-in generates and saves it; after that, visitors can view it without logging in.
+The fresh-install script creates the tables, title-case triggers, stable dish
+save behavior, recipe constraints, RLS policies, RPC functions, starter dishes,
+starter ingredients, and starter recipes.
 
-The application stores one row per Monday-start week. The `meals` JSONB column contains all 21 meal slots. The `dishes` table stores breakfast and lunch/dinner choices with a case-insensitive, trimmed uniqueness constraint. The SQL policies—not the UI—enforce read and write access.
+### Existing installation
 
-The schedule fixes Sunday breakfast and lunch to Dosa and Wednesday, Friday, and Sunday dinners to chicken/non-veg. That leaves 10 vegetarian lunch/dinner slots (six lunches and four dinners), despite the plan's separate reference to 11; generation follows the explicit 21-slot schedule.
+For a database created by the original setup, apply
+[`supabase/migrations/20261222_ingredients_and_recipes.sql`](./supabase/migrations/20261222_ingredients_and_recipes.sql)
+instead of rerunning `setup.sql`.
 
-The app's chart and dish database operations use Supabase RPC calls over `POST`, so filters and meal data are sent in the request body rather than query strings. Email/password sign-in also uses Supabase's `POST` endpoint over HTTPS. The password is not stored by the app; Supabase hashes it server-side. The Auth response includes session tokens required for persistent sign-in and RLS-protected requests, so it cannot be reduced to only `ok`/`fail` in this browser-only architecture. A server-side proxy would be needed to keep that response out of the browser.
+The migration adds the ingredient and recipe model without resetting existing
+weekly charts or dish rows. It adds the non-vegetarian dish flag, starter
+ingredients and recipes, the public weekly-ingredient RPC, and the required
+catalog and recipe policies.
 
-## Git and Netlify
+After database setup, add the three `VITE_*` values to `.env`, restart the dev
+server, and sign in once. The household account will create the current week's
+chart if it does not already exist.
 
-This folder is a local Git repository. To publish it, create an empty repository in your Git hosting account, then add its remote and push the branch.
+## Database model
 
-To deploy on Netlify:
+| Table / function | Purpose |
+|---|---|
+| `weekly_charts` | Stores the meals, week start, and generation for each week. |
+| `dishes` | Stores the stable dish ID, title-cased name, meal list, and vegetarian flag. |
+| `ingredients` | Stores the household ingredient master catalog. |
+| `recipes` | Links dish IDs to ingredient IDs, with at most 10 ingredients per dish. |
+| `get_current_week_chart()` | Returns the current week's chart to all app sessions. |
+| `get_current_week_ingredients()` | Returns only distinct recipe ingredients for the public current-week chart. |
+| `save_dishes()` | Atomically updates the catalog while preserving existing dish IDs and recipes. |
+| `save_ingredients()` | Atomically saves the household ingredient catalog. |
+| `save_recipe()` | Atomically replaces one dish's ingredient associations. |
+
+Catalog names and dish names are normalized and presented in title case.
+Deleting an ingredient that is used by a recipe is prevented until it is
+removed from every recipe.
+
+## Security and access
+
+- The browser uses only the Supabase URL and publishable key.
+- A service-role key or database password must never be placed in the frontend.
+- Public sign-up is disabled.
+- RLS restricts dish, ingredient, and recipe administration to the configured
+  household UUID.
+- Anonymous users can read only the current-week chart and a derived checklist
+  of ingredients used by that chart.
+- Master catalogs and recipe rows are not exposed to anonymous clients.
+- Database RPCs validate household access, dish and ingredient IDs,
+  duplicates, malformed input, and the 10-ingredient recipe limit.
+
+## Available commands
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Create a production build in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+
+## Project structure
+
+```text
+src/
+├── App.jsx                    # App state, authentication, data loading, RPC actions
+├── components/
+│   ├── AppHeader.jsx          # Header and theme control
+│   └── LoginDialog.jsx        # Household sign-in dialog
+├── lib/
+│   ├── generator.js           # Deterministic chart generation and week helpers
+│   ├── names.js               # Dish name normalization and classification
+│   └── supabase.js            # Supabase client and environment configuration
+├── pages/
+│   ├── DishCatalogPage.jsx    # Household dish catalog editor
+│   ├── IngredientsPage.jsx    # Household catalog or public checklist
+│   ├── RecipeCatalogPage.jsx  # Household per-dish recipe editor
+│   └── WeeklyPlanPage.jsx     # Chart display and chart editing
+└── styles.css                 # Responsive app and theme styles
+
+supabase/
+├── setup.sql                  # Complete fresh-install setup
+└── migrations/
+    └── 20261222_ingredients_and_recipes.sql
+
+plans/
+├── plan.txt                   # Original product specification
+└── ingredients-and-recipes-plan.md
+```
+
+## Netlify deployment
 
 1. Import the Git repository into Netlify.
-2. Use build command `npm run build` and publish directory `dist`.
-3. Add the same three `VITE_...` environment variables from `.env` in **Site configuration → Environment variables**. Do not add any password or service-role key.
-4. Deploy. `public/_redirects` provides the single-page-app fallback.
+2. Set the build command to `npm run build`.
+3. Set the publish directory to `dist`.
+4. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and
+   `VITE_AUTH_EMAIL` under **Site configuration → Environment variables**.
+5. Deploy.
 
-Build the static site with `npm run build`; output is written to `dist`.
+`public/_redirects` contains the single-page-app fallback used by Netlify.
+Because `VITE_*` values are compiled into the frontend bundle, never use secret
+Supabase keys in them.
+
+## Verification checklist
+
+- Run `npm run build`.
+- Confirm the public view loads the chart and weekly ingredient checklist.
+- Confirm an anonymous client cannot read dish, ingredient, or recipe catalogs.
+- Confirm only the configured household user can sign in and manage catalogs.
+- Verify dish-name edits update saved charts and preserve recipe associations.
+- Verify 0 and 10 ingredients can be saved, while 11, duplicates, and invalid
+  IDs are rejected.
+- Verify deleting a dish removes its recipe and deleting a used ingredient is
+  blocked.
+- Check chart editing, generation, theme switching, and swipe navigation on
+  narrow screens.
+
+## Bugs or comments
+
+[Create a GitHub issue](https://github.com/prajyotzankar/Weekly-Meal-Planner/issues)
+
+Email: zankarprajyotsushil@gmail.com
+
+## Author
+
+[Prajyot Zankar](https://www.linkedin.com/in/prajyotzankar/)
